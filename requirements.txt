@@ -1,0 +1,3 @@
+# Optional: Storyware packaging and art regeneration.
+Pillow>=10.2
+numpy>=1.26

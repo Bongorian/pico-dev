@@ -1,0 +1,54 @@
+#include <genesis.h>
+#include <pico/input.h>
+
+#define ROM_TITLE "SEGA PICO STARTER"
+
+static void drawHex(const char* label, u16 value, u16 digits, u16 row)
+{
+    char text[16];
+    strcpy(text, label);
+    intToHex(value, text + strlen(label), digits);
+    VDP_drawText(text, 4, row);
+}
+
+int main(bool hardReset)
+{
+    (void)hardReset;
+    VDP_setScreenWidth320();
+    VDP_setTextPalette(PAL0);
+    PAL_setColor(0, RGB24_TO_VDPCOLOR(0x101018));
+    PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
+    VDP_drawText(ROM_TITLE, (40 - (sizeof(ROM_TITLE) - 1)) / 2, 3);
+    VDP_drawText("PICO REGISTER VIEW", 11, 5);
+
+    PicoState previous = PICO_readState();
+    bool first = TRUE;
+    while (TRUE)
+    {
+        PicoState state = PICO_readState();
+        if (first || state.x != previous.x) drawHex("PEN X $", state.x, 4, 8);
+        if (first || state.y != previous.y) drawHex("PEN Y $", state.y, 4, 9);
+        if (first || state.pageMask != previous.pageMask)
+        {
+            drawHex("MASK  $", state.pageMask, 2, 12);
+            drawHex("PAGE  $", state.page, 2, 13);
+        }
+        if (first || state.io != previous.io) drawHex("IO    $", state.io, 2, 16);
+        if (first || state.version != previous.version) drawHex("VER   $", state.version, 2, 17);
+
+        if (first || state.x != previous.x || state.y != previous.y || state.io != previous.io)
+        {
+            const PicoPenSurface surface = PICO_penSurface(state.x & 0x7FFF, state.y & 0x7FFF);
+            VDP_drawText(surface == PICO_PEN_BOOK ? "AREA: BOOK" :
+                         surface == PICO_PEN_PAD ? "AREA: PAD " : "AREA: ----", 23, 8);
+            VDP_drawText(surface != PICO_PEN_NONE && PICO_penDown(state) ?
+                         "PEN: DOWN " : "PEN: UP   ", 23, 9);
+            VDP_drawText(PICO_buttons(state) & PICO_IO_RED_BUTTON ?
+                         "RED: DOWN " : "RED: UP   ", 23, 16);
+        }
+        previous = state;
+        first = FALSE;
+        SYS_doVBlankProcess();
+    }
+    return 0;
+}

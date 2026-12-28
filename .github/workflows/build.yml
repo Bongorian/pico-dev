@@ -1,0 +1,31 @@
+name: Build Pico ROMs
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      PREFIX: m68k-linux-gnu-
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils-m68k-linux-gnu gcc-m68k-linux-gnu openjdk-17-jre-headless python3-pil
+      - run: ./scripts/bootstrap.sh
+      - run: make -j2 check book
+      - name: Build a project created from the starter
+        run: |
+          python3 scripts/new-rom.py ci-example --title 'CI EXAMPLE'
+          make -C roms/ci-example
+          python3 scripts/check-rom.py roms/ci-example/out/rom.bin
+      - name: Create and build a blank Storyware book
+        run: |
+          python3 scripts/storyware.py init "$RUNNER_TEMP/storyware" --title 'Book Example'
+          python3 scripts/storyware.py build "$RUNNER_TEMP/storyware/storyware.json" --pdf
+          test -s "$RUNNER_TEMP/storyware/out/Book Example.PBK"
+          test -s "$RUNNER_TEMP/storyware/out/Book Example.pdf"

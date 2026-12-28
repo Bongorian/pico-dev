@@ -1,0 +1,9 @@
+/.codex-attachments/
+/toolchain/
+/.venv/
+**/out/
+**/__pycache__/
+/roms/*/res/gfx.h
+/roms/taro-no-bouken/book/print/
+/roms/taro-no-bouken/book/*.pdf
+.DS_Store

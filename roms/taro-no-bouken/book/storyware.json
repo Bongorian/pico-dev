@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Taro Adventure",
+  "profile": "picobrain",
+  "pages": [
+    {
+      "page": 0,
+      "kind": "cover",
+      "image": "cover.png"
+    },
+    {
+      "page": 1,
+      "kind": "spread",
+      "image": "spread1.png"
+    },
+    {
+      "page": 2,
+      "kind": "spread",
+      "image": "spread2.png"
+    },
+    {
+      "page": 3,
+      "kind": "spread",
+      "image": "spread3.png"
+    },
+    {
+      "page": 4,
+      "kind": "spread",
+      "image": "spread4.png"
+    },
+    {
+      "page": 5,
+      "kind": "spread",
+      "image": "spread5.png"
+    },
+    {
+      "page": 6,
+      "kind": "touch",
+      "image": "spread6.png"
+    }
+  ]
+}
