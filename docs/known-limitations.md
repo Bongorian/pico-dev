@@ -8,7 +8,7 @@
 | --- | --- |
 | **Ubuntu 24.04** | GitHub Actions builds the two ROMs and a project generated from the starter. It verifies the SGDK checksums and exercises Storyware export. [Build workflow](https://github.com/Bongorian/pico-dev/actions/workflows/build.yml) |
 | **PicoDrive libretro** | Both ROMs booted. The adventure was exercised through manual and sensor page turns, music playback, all six stars, ink selection, drawing, returning to the notebook, and clearing it. The README captures come from this emulator. [Tested PicoDrive revision](https://github.com/notaz/picodrive/tree/91a378c503e3ae7fa1966b19b55b18f234b98f60) |
-| **Picobrain** | A user confirmed that touch input works. The `.PBK` magic, dimensions, page offsets and pairing with a matching `.BIN` were also checked. Page-by-page touch behavior and a full play-through have yet to be documented. |
+| **Picobrain** | A player confirmed they could collect stars by touching the illustrated stars at their locations in the book and draw by following the instructions on the final spread. The `.PBK` magic, dimensions, page offsets and pairing with a matching `.BIN` were also checked. |
 | **Original SEGA Pico** | The ROMs still need hardware validation, including boot, pen coordinates, audio output and timing across console revisions. |
 | **Other build hosts** | The README provides instructions for macOS and WSL. Continuous integration covers Ubuntu 24.04. SGDK's makefiles require paths without spaces. |
 

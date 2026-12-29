@@ -100,7 +100,7 @@ make -C roms/my-pico-rom
 | Environment | Checked behavior and limits |
 | --- | --- |
 | **PicoDrive** | Booted both ROMs and verified page turns, music, all six stars, colour selection, drawing persistence across pages and clearing the notebook |
-| **Picobrain** | Touch input confirmed by a user. `.PBK` file structure and ROM pairing also checked |
+| **Picobrain** | A player confirmed they could collect stars by touching them in the book and draw by following the book's instructions |
 | **Original SEGA Pico hardware** | Boot, audio and drawing are unverified. Physical book touch is on the last spread, so collecting all six stars requires an environment with book touch on every page |
 
 The full notes cover book layout and printing, frame-based music timing, and how long the notebook is retained. [Known limitations](docs/known-limitations.md)
