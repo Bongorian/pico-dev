@@ -1,6 +1,6 @@
 # Taro's Adventure (たろうのぼうけん)
 
-[日本語](README.ja.md) · [Setup](../../README.md) · [Artwork and music credits](../../NOTICE.md)
+[日本語](README.ja.md) · [Setup](../../README.md) · [Artwork and music credits](../../NOTICE.md) · [Known limitations](../../docs/known-limitations.md)
 
 Turn the book from the cover to the drawing page. Each page has a scene and a different arrangement of the supplied FM/PSG score. Touch the stars on pages 1–6 to collect them. On page 6, select ink, eraser and brush size on the book, then draw on the lower pad.
 

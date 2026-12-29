@@ -11,6 +11,8 @@ The CC BY 4.0 grant includes the original artwork and story in `roms/taro-no-bou
 
 CC BY 4.0 の対象は `roms/taro-no-bouken/` の `book/`、`res/image/`、`res/sprite/` および素材生成スクリプト内の原画・物語と、`inc/music_score.h` および再生処理で表現した楽曲・編曲です。素材生成・再生を行うプログラムには MIT が適用されます。
 
+The Taro gameplay captures in `docs/images/` derive from the same CC BY 4.0 artwork. The HUD uses SGDK’s default font. `docs/images/` のたろうの実行画面は同じ CC BY 4.0 素材を使用し、画面表示には SGDK の標準フォントを使用しています。
+
 Suggested media credit / 素材のクレジット表記例
 
 > Taro's Adventure (たろうのぼうけん), © 2026 Bongorian. CC BY 4.0. Source: https://github.com/Bongorian/pico-dev/tree/main/roms/taro-no-bouken
