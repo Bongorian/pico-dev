@@ -22,7 +22,7 @@ Write a ROM in C with SGDK, then give it something to do when the reader turns a
 
 | What you want to do | Start here | Command |
 | --- | --- | --- |
-| 🕹️ Inspect Pico input | Starter ROM with pen, button and page readouts | `make starter` |
+| 🕹️ Inspect Pico input | Starter ROM with pen, button and page readouts and an ADPCM test sound | `make starter` |
 | ⭐ See a book and ROM work together | An adventure with page-linked scenes and FM/PSG music, stars to collect and a drawing pad | `make taro` |
 | 📖 Build the demo's book | Matching `.BIN` and `.PBK` for Picobrain and an A4 proof | `make book` |
 | 🛠️ Start your own ROM | Project generator with ROM title and metadata | `python3 scripts/new-rom.py my-pico-rom` |
@@ -95,15 +95,18 @@ make -C roms/my-pico-rom
 | [`roms/taro-no-bouken/`](roms/taro-no-bouken/) | An example of page changes, music, drawing, and a book manifest |
 | [`AGENTS.md`](AGENTS.md) | Build commands, code map and 68000 constraints for coding agents |
 
-## 🧪 Verification and known limits
+## 🧪 Verification
 
-| Environment | Checked behavior and limits |
+| Environment | Verification status |
 | --- | --- |
+| **Ubuntu 24.04** | CI builds the included ROMs and a project generated from the starter, then checks checksums and book export |
 | **PicoDrive** | Booted both ROMs and verified page turns, music, all six stars, colour selection, drawing persistence across pages and clearing the notebook |
-| **Picobrain** | A player confirmed they could collect stars by touching them in the book and draw by following the book's instructions |
-| **Original SEGA Pico hardware** | Boot, audio and drawing are unverified. Physical book touch is on the last spread, so collecting all six stars requires an environment with book touch on every page |
+| **Picobrain** | A player confirmed they could collect stars by touching their illustrated locations in the book and draw by following the instructions on the final spread |
+| **Original SEGA Pico hardware** | Boot, pen input and audio output are unverified |
 
-The full notes cover book layout and printing, frame-based music timing, and how long the notebook is retained. [Known limitations](docs/known-limitations.md)
+## ⚙️ Implementation and known limits
+
+The starter plays an **ADPCM** test tone when you press the red button. The playback helper and 10 kHz PCM16 WAV encoder are available for your own ROMs. The adventure keeps the notebook and collected stars in RAM. They clear on reset. [ADPCM guide](docs/adpcm.md) · [Known limitations](docs/known-limitations.md)
 
 ## 📚 Licenses and upstream
 

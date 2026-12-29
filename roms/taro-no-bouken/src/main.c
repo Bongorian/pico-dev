@@ -10,7 +10,7 @@
 /* TARO NO BOUKEN - a picture-book adventure for SEGA Pico / Picobrain.
    Turn the book page (Pico page register) and the scene + music arrangement
    follow. Touch the star in the book to collect its fragment (6 in all).
-   Sound: YM2612 FM + SN76489 PSG only - the sound sources a Pico has. */
+   This demo uses YM2612 FM and SN76489 PSG. */
 
 #define DRAWING_PAGE 6
 #define TARO_TILE_BASE (CANVAS_PAPER_TILE + 1)

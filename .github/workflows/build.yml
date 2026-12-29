@@ -18,6 +18,10 @@ jobs:
           sudo apt-get install -y build-essential binutils-m68k-linux-gnu gcc-m68k-linux-gnu openjdk-17-jre-headless python3-pil
       - run: ./scripts/bootstrap.sh
       - run: make -j2 check book
+      - name: Verify the generated ADPCM test tone
+        run: |
+          python3 scripts/encode-adpcm.py --test-tone --symbol pico_test_tone "$RUNNER_TEMP/adpcm_test.h"
+          cmp roms/starter/inc/adpcm_test.h "$RUNNER_TEMP/adpcm_test.h"
       - name: Build a project created from the starter
         run: |
           python3 scripts/new-rom.py ci-example --title 'CI EXAMPLE'

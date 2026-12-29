@@ -27,6 +27,7 @@ def main():
     starter = ROOT / "roms/starter"
     try:
         shutil.copytree(starter / "src", dest / "src")
+        shutil.copytree(starter / "inc", dest / "inc")
         shutil.copy2(starter / "Makefile", dest / "Makefile")
         header = dest / "src/rom_header.c"
         header.write_text(re.sub(r'"SEGA PICO STARTER +"',

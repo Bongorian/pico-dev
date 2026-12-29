@@ -1,6 +1,10 @@
 #include <genesis.h>
 #include <pico/input.h>
 
+#define PICO_ADPCM_IMPLEMENTATION
+#include <pico/adpcm.h>
+#include "adpcm_test.h"
+
 #define ROM_TITLE "SEGA PICO STARTER"
 
 static void drawHex(const char* label, u16 value, u16 digits, u16 row)
@@ -20,9 +24,12 @@ int main(bool hardReset)
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
     VDP_drawText(ROM_TITLE, (40 - (sizeof(ROM_TITLE) - 1)) / 2, 3);
     VDP_drawText("PICO REGISTER VIEW", 11, 5);
+    VDP_drawText("RED: PLAY ADPCM TEST", 4, 23);
+    PICO_adpcmInit();
 
     PicoState previous = PICO_readState();
     bool first = TRUE;
+    bool wasPlaying = FALSE;
     while (TRUE)
     {
         PicoState state = PICO_readState();
@@ -35,6 +42,15 @@ int main(bool hardReset)
         }
         if (first || state.io != previous.io) drawHex("IO    $", state.io, 2, 16);
         if (first || state.version != previous.version) drawHex("VER   $", state.version, 2, 17);
+
+        const u8 pressed = PICO_buttons(state) & ~PICO_buttons(previous);
+        if (pressed & PICO_IO_RED_BUTTON)
+            PICO_adpcmPlay(pico_test_tone, sizeof(pico_test_tone));
+        PICO_adpcmUpdate();
+        const bool playing = PICO_adpcmPlaying();
+        if (first || playing != wasPlaying)
+            VDP_drawText(playing ? "ADPCM: PLAYING" : "ADPCM: IDLE   ", 4, 24);
+        wasPlaying = playing;
 
         if (first || state.x != previous.x || state.y != previous.y || state.io != previous.io)
         {
