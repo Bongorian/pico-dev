@@ -3,11 +3,7 @@
 
 #include <genesis.h>
 
-/* Music engine for TARO NO BOUKEN.
-   Sound sources are ONLY the ones a SEGA Pico can play:
-     - YM2612 FM (bass / pad / lead) via direct register writes
-     - SN76489 PSG (melody / arpeggio / noise percussion) via SGDK PSG calls
-   No samples, no DAC streaming, no external sound source. */
+/* SGDK PSG playback for the original Pico. */
 
 void MUSIC_init(void);
 void MUSIC_setPage(u8 page);          /* choose arrangement for book page 0..6 */

@@ -23,7 +23,7 @@ Write a ROM in C with SGDK, then give it something to do when the reader turns a
 | What you want to do | Start here | Command |
 | --- | --- | --- |
 | 🕹️ Inspect Pico input | Starter ROM with pen, button and page readouts and an ADPCM test sound | `make starter` |
-| ⭐ See a book and ROM work together | An adventure with page-linked scenes and FM/PSG music, stars to collect and a drawing pad | `make taro` |
+| ⭐ See a book and ROM work together | An adventure with page-linked scenes and PSG music, stars to collect and a drawing pad | `make taro` |
 | 📖 Build the demo's book | Matching `.BIN` and `.PBK` for Picobrain and an A4 proof | `make book` |
 | 🛠️ Start your own ROM | Project generator with ROM title and metadata | `python3 scripts/new-rom.py my-pico-rom` |
 
@@ -52,6 +52,10 @@ make check
 ```
 
 `bootstrap.sh` fetches the locked SGDK revision and builds its host tools and library. Run it again after changing compilers, then keep the same `PREFIX` for subsequent builds. `make check` builds both ROMs and checks their headers, reset vectors and checksums.
+
+The build prepares a disposable Pico copy in `toolchain/SGDK-pico`. Rerun `./scripts/bootstrap.sh` after updating the SDK or [Pico setup script](scripts/prepare-pico-sdk.py). The original Pico lacks the Genesis Z80 and YM2612. Startup, VBlank and DMA skip Genesis bus and controller operations. Use `PICO_readState()`, PSG and Pico ADPCM. Hardware reset starts a fresh session.
+
+`make check` includes `make test`, which checks input, FIFO handling and WAV encoding on the host. In the starter, press red to play or restart the tone and D-pad down to stop it. [Input modes](roms/starter/README.md)
 
 Open `roms/starter/out/rom.bin` or `roms/taro-no-bouken/out/rom.bin` in a Pico-capable emulator such as PicoDrive.
 

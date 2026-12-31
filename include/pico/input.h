@@ -37,7 +37,8 @@ static inline u8 PICO_readReg(u8 offset)
 static inline u8 PICO_decodePage(u8 mask)
 {
     if (mask == 0x2A) return 7;
-    if (mask & 0xC0) return PICO_PAGE_INVALID;
+    /* Normal pages close consecutive sensors starting at bit zero. */
+    if ((mask & 0xC0) || (mask & (mask + 1))) return PICO_PAGE_INVALID;
     u8 page = 0;
     while (mask)
     {
@@ -68,26 +69,36 @@ static inline u8 PICO_buttons(PicoState state)
 
 static inline PicoPenSurface PICO_penSurface(u16 x, u16 y)
 {
+    x &= ~PICO_PEN_UP_FLAG;
+    y &= ~PICO_PEN_UP_FLAG;
     if (x < PICO_PEN_X_MIN || x > PICO_PEN_X_MAX) return PICO_PEN_NONE;
     if (y >= PICO_PEN_PAD_Y_MIN && y <= PICO_PEN_PAD_Y_MAX) return PICO_PEN_PAD;
     if (y >= PICO_PEN_BOOK_Y_MIN && y <= PICO_PEN_BOOK_Y_MAX) return PICO_PEN_BOOK;
     return PICO_PEN_NONE;
 }
 
-/* Picobrain uses the I/O bit and PicoDrive can signal contact in the coordinates. */
+/* Use only the contact switch on systems reporting hover coordinates
+ * without pen-up flags. PicoDrive's Start toggle needs the coordinate path. */
+#ifndef PICO_PEN_IO_ONLY
+#define PICO_PEN_IO_ONLY 0
+#endif
 static inline bool PICO_penDown(PicoState state)
 {
-    return (state.io & PICO_IO_PEN_TOUCH) == 0 || (state.x & PICO_PEN_UP_FLAG) == 0;
+    if (PICO_penSurface(state.x, state.y) == PICO_PEN_NONE) return FALSE;
+    if (PICO_buttons(state) & PICO_IO_PEN_TOUCH) return TRUE;
+    return !PICO_PEN_IO_ONLY && ((state.x | state.y) & PICO_PEN_UP_FLAG) == 0;
 }
 
 /* Call with a coordinate inside the reported surface. Endpoints map to 0 and 1000. */
 static inline u16 PICO_penNormX(u16 x)
 {
+    x &= ~PICO_PEN_UP_FLAG;
     return ((u16)(x - PICO_PEN_X_MIN) * 25U) >> 3;  /* 1000 / 320 */
 }
 
 static inline u16 PICO_penNormY(u16 y, PicoPenSurface surface)
 {
+    y &= ~PICO_PEN_UP_FLAG;
     u16 dy = y - ((surface == PICO_PEN_BOOK) ? PICO_PEN_BOOK_Y_MIN : PICO_PEN_PAD_Y_MIN);
     return ((u32)dy * 1000U) / 251U;
 }

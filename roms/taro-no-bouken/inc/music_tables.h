@@ -1,25 +1,7 @@
 #ifndef _MUSIC_TABLES_H_
 #define _MUSIC_TABLES_H_
-/* PSG periods and YM2612 block/fnum per MIDI note, index = midi - 36.
-   FM values verified in Python: reproduced frequency error < 0.05%. */
+/* PSG periods indexed by MIDI note minus NOTE_LO. */
 #define NOTE_LO 36
-static const u8 fmBlock[57] = {
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-    4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
-    6, 6, 6, 6, 6, 6, 6, 6, 6,
-};
-static const u16 fmFnum[57] = {
-    644, 682, 723, 766, 811, 859, 910, 965,
-    1022, 1083, 1147, 1215, 644, 682, 723, 766,
-    811, 859, 910, 965, 1022, 1083, 1147, 1215,
-    644, 682, 723, 766, 811, 859, 910, 965,
-    1022, 1083, 1147, 1215, 644, 682, 723, 766,
-    811, 859, 910, 965, 1022, 1083, 1147, 1215,
-    644, 682, 723, 766, 811, 859, 910, 965,
-    1022,
-};
 static const u16 psgTone[57] = {
     1720, 1621, 1532, 1434, 1364, 1285, 1215, 1141,
     1075, 1016, 956, 909, 853, 804, 760, 717,

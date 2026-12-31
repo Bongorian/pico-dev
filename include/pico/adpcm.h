@@ -17,8 +17,10 @@ void PICO_adpcmUpdate(void);
 #if defined(PICO_ADPCM_IMPLEMENTATION) && !defined(PICO_ADPCM_IMPLEMENTED)
 #define PICO_ADPCM_IMPLEMENTED
 
+#ifndef PICO_ADPCM_FIFO
 #define PICO_ADPCM_FIFO (*(volatile u16*)0x800010UL)
 #define PICO_ADPCM_CONTROL (*(volatile u16*)0x800012UL)
+#endif
 
 enum
 {
@@ -28,6 +30,8 @@ enum
     PICO_ADPCM_FIFO_FREE = 0x003F
 };
 
+/* Use get-and-set for both ends of a critical section. SGDK's plain setter
+ * overwrites the saved mask of an enclosing SYS_disableInts() call. */
 static const u8* volatile adpcmNext;
 static volatile u32 adpcmRemaining;
 
@@ -54,13 +58,12 @@ static void adpcmRefill(void)
 
 void PICO_adpcmStop(void)
 {
-    const u16 mask = SYS_getInterruptMaskLevel();
-    SYS_setInterruptMaskLevel(7);
+    const u16 mask = SYS_getAndSetInterruptMaskLevel(7);
     adpcmRemaining = 0;
     adpcmNext = NULL;
     PICO_ADPCM_CONTROL = PICO_ADPCM_RESET;
     PICO_ADPCM_CONTROL = PICO_ADPCM_FILTER;
-    SYS_setInterruptMaskLevel(mask);
+    SYS_getAndSetInterruptMaskLevel(mask);
 }
 
 void PICO_adpcmInit(void)
@@ -74,14 +77,13 @@ void PICO_adpcmInit(void)
 bool PICO_adpcmPlay(const u8* stream, u32 size)
 {
     if (!stream || !size || intCB != adpcmRefill) return FALSE;
-    const u16 mask = SYS_getInterruptMaskLevel();
-    SYS_setInterruptMaskLevel(7);
+    const u16 mask = SYS_getAndSetInterruptMaskLevel(7);
     PICO_ADPCM_CONTROL = PICO_ADPCM_RESET;
     adpcmNext = stream;
     adpcmRemaining = size;
     adpcmRefill();
     PICO_ADPCM_CONTROL = PICO_ADPCM_FILTER | (adpcmRemaining ? PICO_ADPCM_IRQ : 0);
-    SYS_setInterruptMaskLevel(mask);
+    SYS_getAndSetInterruptMaskLevel(mask);
     return TRUE;
 }
 
@@ -93,9 +95,8 @@ bool PICO_adpcmPlaying(void)
 void PICO_adpcmUpdate(void)
 {
     if (!adpcmRemaining || (PICO_ADPCM_FIFO & PICO_ADPCM_FIFO_FREE) < 48) return;
-    const u16 mask = SYS_getInterruptMaskLevel();
-    SYS_setInterruptMaskLevel(7);
+    const u16 mask = SYS_getAndSetInterruptMaskLevel(7);
     if (adpcmRemaining) adpcmRefill();
-    SYS_setInterruptMaskLevel(mask);
+    SYS_getAndSetInterruptMaskLevel(mask);
 }
 #endif

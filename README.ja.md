@@ -23,7 +23,7 @@ C と SGDK で ROM を作り、絵本をめくったときの場面切り替え�
 | やりたいこと | 入っているもの | コマンド |
 | --- | --- | --- |
 | 🕹️ ピコの入力を調べる | ペン座標・押下・ページマスクを表示し、ADPCM テスト音を鳴らすスターター | `make starter` |
-| ⭐ 絵本と ROM の連動を試す | ページごとの場面と FM／PSG のアレンジ、星集め、お絵描き | `make taro` |
+| ⭐ 絵本と ROM の連動を試す | ページごとの場面と PSG のアレンジ、星集め、お絵描き | `make taro` |
 | 📖 デモの絵本も作る | Picobrain 用の `.BIN` と `.PBK`、A4 の確認用 PDF | `make book` |
 | 🛠️ 自分の ROM を始める | タイトル設定済みのプロジェクトを生成するスクリプト | `python3 scripts/new-rom.py my-pico-rom` |
 
@@ -52,6 +52,10 @@ make check
 ```
 
 `bootstrap.sh` は固定した SGDK を取得し、ホスト用ツールと SGDK ライブラリをビルドします。クロスコンパイラを変えたら再実行し、以降のビルドには同じ `PREFIX` を使います。`make check` は2本の ROM をビルドし、ヘッダー・リセットベクター・チェックサムを検証します。
+
+ビルド時に `toolchain/SGDK-pico` にピコ用の作業コピーを作り直します。SDK や[ピコ向け設定](scripts/prepare-pico-sdk.py)を更新したときも `./scripts/bootstrap.sh` を再実行してください。初代ピコにはメガドライブの Z80 と YM2612 がないため、起動・VBlank・DMA でメガドライブ用のバス制御とコントローラー処理を省いています。入力には `PICO_readState()`、音声には PSG とピコの ADPCM を使います。ハードウェアリセット時は最初から起動します。
+
+`make check` には、入力・FIFO 補給・WAV 変換を開発用 PC で検証する `make test` も含まれます。スターターでは赤ボタンでテスト音を先頭から再生し、十字キーの下で停止します。[ペンの入力方式](roms/starter/README.ja.md)
 
 PicoDrive などの対応エミュレータで `roms/starter/out/rom.bin` または `roms/taro-no-bouken/out/rom.bin` を開きます。
 

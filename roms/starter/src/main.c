@@ -25,6 +25,7 @@ int main(bool hardReset)
     VDP_drawText(ROM_TITLE, (40 - (sizeof(ROM_TITLE) - 1)) / 2, 3);
     VDP_drawText("PICO REGISTER VIEW", 11, 5);
     VDP_drawText("RED: PLAY ADPCM TEST", 4, 23);
+    VDP_drawText("DOWN: STOP", 26, 23);
     PICO_adpcmInit();
 
     PicoState previous = PICO_readState();
@@ -44,7 +45,8 @@ int main(bool hardReset)
         if (first || state.version != previous.version) drawHex("VER   $", state.version, 2, 17);
 
         const u8 pressed = PICO_buttons(state) & ~PICO_buttons(previous);
-        if (pressed & PICO_IO_RED_BUTTON)
+        if (pressed & PICO_IO_DOWN_BUTTON) PICO_adpcmStop();
+        else if (pressed & PICO_IO_RED_BUTTON)
             PICO_adpcmPlay(pico_test_tone, sizeof(pico_test_tone));
         PICO_adpcmUpdate();
         const bool playing = PICO_adpcmPlaying();
@@ -54,12 +56,19 @@ int main(bool hardReset)
 
         if (first || state.x != previous.x || state.y != previous.y || state.io != previous.io)
         {
-            const PicoPenSurface surface = PICO_penSurface(state.x & 0x7FFF, state.y & 0x7FFF);
+            const PicoPenSurface surface = PICO_penSurface(state.x, state.y);
             VDP_drawText(surface == PICO_PEN_BOOK ? "AREA: BOOK" :
                          surface == PICO_PEN_PAD ? "AREA: PAD " : "AREA: ----", 23, 8);
             VDP_drawText(surface != PICO_PEN_NONE && PICO_penDown(state) ?
                          "PEN: DOWN " : "PEN: UP   ", 23, 9);
-            VDP_drawText(PICO_buttons(state) & PICO_IO_RED_BUTTON ?
+            const u8 buttons = PICO_buttons(state);
+            char dpad[] = "PAD: ----";
+            if (buttons & PICO_IO_UP_BUTTON) dpad[5] = 'U';
+            if (buttons & PICO_IO_DOWN_BUTTON) dpad[6] = 'D';
+            if (buttons & PICO_IO_LEFT_BUTTON) dpad[7] = 'L';
+            if (buttons & PICO_IO_RIGHT_BUTTON) dpad[8] = 'R';
+            VDP_drawText(dpad, 23, 17);
+            VDP_drawText(buttons & PICO_IO_RED_BUTTON ?
                          "RED: DOWN " : "RED: UP   ", 23, 16);
         }
         previous = state;

@@ -10,7 +10,7 @@
 /* TARO NO BOUKEN - a picture-book adventure for SEGA Pico / Picobrain.
    Turn the book page (Pico page register) and the scene + music arrangement
    follow. Touch the star in the book to collect its fragment (6 in all).
-   This demo uses YM2612 FM and SN76489 PSG. */
+   This demo uses the SN76489 PSG. */
 
 #define DRAWING_PAGE 6
 #define TARO_TILE_BASE (CANVAS_PAPER_TILE + 1)
@@ -183,7 +183,6 @@ static bool pickTool(u16 nx, u16 ny)
 
 int main(bool hardReset)
 {
-    u8 buttonArmed = 0;
     PicoPenSurface prevSurface = PICO_PEN_NONE;
     u8 prevStep = 0xFF;
     u8 i;
@@ -219,10 +218,9 @@ int main(bool hardReset)
     {
         const PicoState state = PICO_readState();
         const u8 buttons = PICO_buttons(state);
-        const u8 pressed = buttons & ~prevButtons & buttonArmed;
-        buttonArmed |= (u8)~buttons;
-        const u16 penX = state.x & ~PICO_PEN_UP_FLAG;
-        const u16 penY = state.y & ~PICO_PEN_UP_FLAG;
+        const u8 pressed = buttons & ~prevButtons;
+        const u16 penX = state.x;
+        const u16 penY = state.y;
         const PicoPenSurface surface = PICO_penDown(state) ?
             PICO_penSurface(penX, penY) : PICO_PEN_NONE;
 
